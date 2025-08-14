@@ -1,0 +1,362 @@
+{% extends "base.html" %}
+
+{% block title %}Upload Report - Ad Performance Analysis System{% endblock %}
+
+{% block content %}
+<div class="container">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="text-center">
+                <h1 class="h2 mb-3">
+                    <i class="fas fa-upload text-primary me-2"></i>
+                    Upload Google Ad Manager Report
+                </h1>
+                <p class="text-muted lead">
+                    Upload your CSV export to get instant performance insights and optimization recommendations
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Upload Section -->
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <!-- File Upload Card -->
+            <div class="card shadow-lg border-0">
+                <div class="card-body p-5">
+                    <!-- Upload Area -->
+                    <div id="upload-area" class="upload-area text-center p-5 border-2 border-dashed border-primary rounded">
+                        <div id="upload-content">
+                            <i class="fas fa-cloud-upload-alt fa-4x text-primary mb-3"></i>
+                            <h4 class="mb-3">Drag & Drop your CSV file here</h4>
+                            <p class="text-muted mb-4">or click to browse files</p>
+                            <input type="file" id="file-input" accept=".csv" class="d-none">
+                            <button type="button" class="btn btn-primary btn-lg" onclick="document.getElementById('file-input').click()">
+                                <i class="fas fa-folder-open me-2"></i>
+                                Choose File
+                            </button>
+                        </div>
+                        
+                        <!-- Processing State -->
+                        <div id="processing-content" class="d-none">
+                            <div class="spinner-border text-primary mb-3" role="status">
+                                <span class="visually-hidden">Processing...</span>
+                            </div>
+                            <h4 class="mb-3">Processing your file...</h4>
+                            <p class="text-muted">This may take a few moments depending on file size</p>
+                            <div class="progress mb-3">
+                                <div class="progress-bar progress-bar-striped progress-bar-animated" 
+                                     role="progressbar" style="width: 0%"></div>
+                            </div>
+                        </div>
+                        
+                        <!-- Success State -->
+                        <div id="success-content" class="d-none">
+                            <i class="fas fa-check-circle fa-4x text-success mb-3"></i>
+                            <h4 class="text-success mb-3">Analysis Complete!</h4>
+                            <p class="text-muted mb-4">Your report has been successfully analyzed</p>
+                            <button type="button" class="btn btn-success btn-lg" onclick="viewResults()">
+                                <i class="fas fa-chart-bar me-2"></i>
+                                View Results
+                            </button>
+                        </div>
+                        
+                        <!-- Error State -->
+                        <div id="error-content" class="d-none">
+                            <i class="fas fa-exclamation-triangle fa-4x text-danger mb-3"></i>
+                            <h4 class="text-danger mb-3">Upload Failed</h4>
+                            <p id="error-message" class="text-muted mb-4">An error occurred during processing</p>
+                            <button type="button" class="btn btn-primary btn-lg" onclick="resetUpload()">
+                                <i class="fas fa-redo me-2"></i>
+                                Try Again
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- File Requirements -->
+                    <div class="mt-4">
+                        <h5 class="mb-3">
+                            <i class="fas fa-info-circle text-info me-2"></i>
+                            File Requirements
+                        </h5>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <ul class="list-unstyled">
+                                    <li><i class="fas fa-check text-success me-2"></i>CSV format only</li>
+                                    <li><i class="fas fa-check text-success me-2"></i>Maximum size: 100MB</li>
+                                    <li><i class="fas fa-check text-success me-2"></i>Google Ad Manager export</li>
+                                </ul>
+                            </div>
+                            <div class="col-md-6">
+                                <ul class="list-unstyled">
+                                    <li><i class="fas fa-check text-success me-2"></i>Required columns: Ad unit, Date, Revenue</li>
+                                    <li><i class="fas fa-check text-success me-2"></i>Date format: YYYY-MM-DD</li>
+                                    <li><i class="fas fa-check text-success me-2"></i>Revenue in USD or local currency</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Sample Data Link -->
+                    <div class="text-center mt-4">
+                        <a href="#" onclick="showSampleData()" class="text-decoration-none">
+                            <i class="fas fa-eye me-1"></i>
+                            View sample CSV format
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sample Data Modal -->
+    <div class="modal fade" id="sampleDataModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        <i class="fas fa-table me-2"></i>
+                        Sample CSV Format
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="text-muted mb-3">
+                        Your Google Ad Manager CSV export should include these columns (column names may vary):
+                    </p>
+                    <div class="table-responsive">
+                        <table class="table table-sm table-bordered">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Column</th>
+                                    <th>Description</th>
+                                    <th>Required</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><code>Ad unit</code></td>
+                                    <td>Name or ID of the ad unit</td>
+                                    <td><span class="badge bg-success">Yes</span></td>
+                                </tr>
+                                <tr>
+                                    <td><code>Date</code></td>
+                                    <td>Date of the performance data</td>
+                                    <td><span class="badge bg-success">Yes</span></td>
+                                </tr>
+                                <tr>
+                                    <td><code>Total code served count</code></td>
+                                    <td>Number of impressions served</td>
+                                    <td><span class="badge bg-success">Yes</span></td>
+                                </tr>
+                                <tr>
+                                    <td><code>Total revenue</code></td>
+                                    <td>Revenue generated</td>
+                                    <td><span class="badge bg-success">Yes</span></td>
+                                </tr>
+                                <tr>
+                                    <td><code>Total CTR</code></td>
+                                    <td>Click-through rate</td>
+                                    <td><span class="badge bg-warning">Recommended</span></td>
+                                </tr>
+                                <tr>
+                                    <td><code>Total fill rate</code></td>
+                                    <td>Percentage of ad requests filled</td>
+                                    <td><span class="badge bg-warning">Recommended</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <div class="mt-3">
+                        <h6>Sample Data:</h6>
+                        <pre class="bg-light p-3 rounded"><code>Ad unit,Date,Total code served count,Total revenue,Total CTR,Total fill rate
+JJ_Jagran_Inter_Mob_New_JJT,2025-08-14,15000,$45.67,2.5%,93.75%
+JJ_esakal_Inter_R_New_III_JJT,2025-08-14,12000,$38.92,1.8%,92.31%</code></pre>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <a href="{{ url_for('api.sample_data') }}" class="btn btn-primary" target="_blank">
+                        <i class="fas fa-download me-2"></i>
+                        Download Sample
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+let currentFile = null;
+let analysisResult = null;
+
+// Initialize upload functionality
+document.addEventListener('DOMContentLoaded', function() {
+    initializeUpload();
+});
+
+function initializeUpload() {
+    const uploadArea = document.getElementById('upload-area');
+    const fileInput = document.getElementById('file-input');
+    
+    // Drag and drop events
+    uploadArea.addEventListener('dragover', handleDragOver);
+    uploadArea.addEventListener('drop', handleDrop);
+    uploadArea.addEventListener('click', () => fileInput.click());
+    
+    // File input change event
+    fileInput.addEventListener('change', handleFileSelect);
+}
+
+function handleDragOver(e) {
+    e.preventDefault();
+    e.stopPropagation();
+    document.getElementById('upload-area').classList.add('border-primary', 'bg-light');
+}
+
+function handleDrop(e) {
+    e.preventDefault();
+    e.stopPropagation();
+    
+    document.getElementById('upload-area').classList.remove('border-primary', 'bg-light');
+    
+    const files = e.dataTransfer.files;
+    if (files.length > 0) {
+        handleFile(files[0]);
+    }
+}
+
+function handleFileSelect(e) {
+    const files = e.target.files;
+    if (files.length > 0) {
+        handleFile(files[0]);
+    }
+}
+
+function handleFile(file) {
+    // Validate file
+    if (!validateFile(file)) {
+        return;
+    }
+    
+    currentFile = file;
+    uploadFile(file);
+}
+
+function validateFile(file) {
+    // Check file type
+    if (!file.name.toLowerCase().endsWith('.csv')) {
+        showError('Please select a CSV file.');
+        return false;
+    }
+    
+    // Check file size (100MB limit)
+    if (file.size > 100 * 1024 * 1024) {
+        showError('File size must be less than 100MB.');
+        return false;
+    }
+    
+    return true;
+}
+
+function uploadFile(file) {
+    showProcessing();
+    
+    const formData = new FormData();
+    formData.append('file', file);
+    
+    // Simulate progress
+    simulateProgress();
+    
+    fetch('/api/upload', {
+        method: 'POST',
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            analysisResult = data;
+            showSuccess();
+        } else {
+            showError(data.message || 'Upload failed');
+        }
+    })
+    .catch(error => {
+        console.error('Upload error:', error);
+        showError('An error occurred during upload. Please try again.');
+    });
+}
+
+function simulateProgress() {
+    const progressBar = document.querySelector('.progress-bar');
+    let progress = 0;
+    
+    const interval = setInterval(() => {
+        progress += Math.random() * 15;
+        if (progress > 90) progress = 90;
+        
+        progressBar.style.width = progress + '%';
+        
+        if (progress >= 90) {
+            clearInterval(interval);
+        }
+    }, 200);
+}
+
+function showProcessing() {
+    document.getElementById('upload-content').classList.add('d-none');
+    document.getElementById('processing-content').classList.remove('d-none');
+    document.getElementById('success-content').classList.add('d-none');
+    document.getElementById('error-content').classList.add('d-none');
+}
+
+function showSuccess() {
+    document.getElementById('upload-content').classList.add('d-none');
+    document.getElementById('processing-content').classList.add('d-none');
+    document.getElementById('success-content').classList.remove('d-none');
+    document.getElementById('error-content').classList.add('d-none');
+    
+    // Complete progress bar
+    document.querySelector('.progress-bar').style.width = '100%';
+}
+
+function showError(message) {
+    document.getElementById('upload-content').classList.add('d-none');
+    document.getElementById('processing-content').classList.add('d-none');
+    document.getElementById('success-content').classList.add('d-none');
+    document.getElementById('error-content').classList.remove('d-none');
+    
+    document.getElementById('error-message').textContent = message;
+}
+
+function resetUpload() {
+    document.getElementById('upload-content').classList.remove('d-none');
+    document.getElementById('processing-content').classList.add('d-none');
+    document.getElementById('success-content').classList.add('d-none');
+    document.getElementById('error-content').classList.add('d-none');
+    
+    document.getElementById('file-input').value = '';
+    currentFile = null;
+    analysisResult = null;
+}
+
+function viewResults() {
+    if (analysisResult) {
+        // Store result in localStorage for dashboard access
+        localStorage.setItem('lastAnalysis', JSON.stringify(analysisResult));
+        
+        // Redirect to dashboard
+        window.location.href = '{{ url_for("main.index") }}';
+    }
+}
+
+function showSampleData() {
+    const modal = new bootstrap.Modal(document.getElementById('sampleDataModal'));
+    modal.show();
+}
+</script>
+{% endblock %}
