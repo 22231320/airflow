@@ -1,0 +1,86 @@
+# Ad Performance Analysis System Configuration
+
+# Alert Thresholds
+alert_thresholds:
+  revenue_drop_critical: -30  # %
+  revenue_drop_high: -20
+  revenue_drop_medium: -10
+  revenue_drop_low: -5
+  
+  fill_rate_drop_critical: -15  # %
+  fill_rate_drop_high: -10
+  fill_rate_drop_medium: -5
+  
+  ctr_drop_critical: -25  # %
+  ctr_drop_high: -15
+  ctr_drop_medium: -10
+  
+  impression_drop_critical: -40  # %
+  impression_drop_high: -25
+  impression_drop_medium: -20
+  
+  unfilled_spike_critical: 25  # %
+  unfilled_spike_high: 15
+  unfilled_spike_medium: 10
+
+# Performance Increase Thresholds
+growth_thresholds:
+  revenue_increase_high: 15  # %
+  revenue_increase_medium: 10
+  fill_rate_improvement: 5
+  ctr_improvement: 10
+
+# File Processing Settings
+file_processing:
+  max_file_size_mb: 100
+  supported_formats: ["csv"]
+  chunk_size: 10000
+  
+# Required CSV Columns
+required_columns:
+  - "Ad unit"
+  - "Date"
+  - "Total code served count"
+  - "Unfilled impressions"
+  - "Total revenue"
+  - "Total CTR"
+  - "Total ad requests"
+  - "Total fill rate"
+
+# Optional Columns (will be used if available)
+optional_columns:
+  - "CPM"
+  - "CPC"
+  - "Viewability rate"
+  - "Country"
+  - "Device category"
+  - "Ad size"
+
+# Dashboard Settings
+dashboard:
+  default_date_range: 30  # days
+  top_performers_limit: 10
+  health_score_weights:
+    revenue_weight: 0.4
+    fill_rate_weight: 0.3
+    ctr_weight: 0.2
+    impression_weight: 0.1
+
+# Notification Settings
+notifications:
+  email_alerts: true
+  dashboard_notifications: true
+  slack_integration: false
+  
+# Analysis Settings
+analysis:
+  min_comparison_days: 2
+  seasonal_analysis_weeks: 4
+  anomaly_detection_sensitivity: 0.95
+  forecasting_days: 7
+
+# Export Settings
+export:
+  formats: ["pdf", "excel", "csv"]
+  include_charts: true
+  max_export_records: 50000
