@@ -1,0 +1,63 @@
+<!doctype html>
+<html>
+<head>
+	<meta charset="utf-8"/>
+	<meta name="viewport" content="width=device-width, initial-scale=1"/>
+	<title>Ad Performance Analysis</title>
+	<style>
+		body{font-family:system-ui,Arial,sans-serif;margin:20px}
+		.drop{border:2px dashed #888;padding:30px;border-radius:8px;text-align:center;color:#555}
+		.hidden{display:none}
+		.btn{background:#2563eb;color:#fff;border:none;padding:10px 16px;border-radius:6px;cursor:pointer}
+		.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+		.card{border:1px solid #eee;border-radius:8px;padding:12px}
+		.badge{display:inline-block;padding:2px 8px;border-radius:999px;background:#eee;margin-left:8px}
+	</style>
+</head>
+<body>
+	<h2>Ad Performance Analysis</h2>
+	<div id="drop" class="drop">Drag & drop Google Ad Manager CSV files here, or <input type="file" id="file" multiple accept=".csv"></div>
+	<div style="margin-top:12px">
+		<button id="btnAnalyze" class="btn" disabled>Analyze</button>
+		<span id="status"></span>
+	</div>
+	<pre id="output" class="card" style="white-space:pre-wrap;margin-top:16px"></pre>
+	<script>
+	const drop = document.getElementById('drop');
+	const fileInput = document.getElementById('file');
+	const btnAnalyze = document.getElementById('btnAnalyze');
+	const statusEl = document.getElementById('status');
+	const output = document.getElementById('output');
+	let uploaded = [];
+
+	drop.addEventListener('dragover', e => { e.preventDefault(); drop.style.background='#f8fafc'; });
+	drop.addEventListener('dragleave', e => { drop.style.background='transparent'; });
+	drop.addEventListener('drop', async e => {
+		e.preventDefault(); drop.style.background='transparent';
+		await uploadFiles(e.dataTransfer.files);
+	});
+	fileInput.addEventListener('change', async e => { await uploadFiles(e.target.files); });
+
+	async function uploadFiles(files){
+		if(!files || files.length===0) return;
+		statusEl.textContent = 'Uploading...';
+		const form = new FormData();
+		[...files].forEach(f=>form.append('files', f));
+		const res = await fetch('/api/uploads/csv', { method:'POST', body:form });
+		if(!res.ok){ statusEl.textContent = 'Upload failed'; return; }
+		const data = await res.json();
+		uploaded = data.files.map(f=>f.path);
+		statusEl.textContent = `Uploaded ${uploaded.length} file(s)`;
+		btnAnalyze.disabled = uploaded.length===0;
+	}
+
+	btnAnalyze.addEventListener('click', async ()=>{
+		statusEl.textContent = 'Analyzing...';
+		const res = await fetch('/api/analysis/run', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(uploaded) });
+		const data = await res.json();
+		statusEl.textContent = 'Done';
+		output.textContent = JSON.stringify(data, null, 2);
+	});
+	</script>
+</body>
+</html>
