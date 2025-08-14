@@ -1,0 +1,284 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Ad Performance Analysis System{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Header Section -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="h2 mb-1">
+                        <i class="fas fa-chart-line text-primary me-2"></i>
+                        Ad Performance Dashboard
+                    </h1>
+                    <p class="text-muted mb-0">Monitor and analyze your ad performance in real-time</p>
+                </div>
+                <div>
+                    <a href="{{ url_for('main.upload') }}" class="btn btn-primary btn-lg">
+                        <i class="fas fa-upload me-2"></i>
+                        Upload New Report
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Stats Cards -->
+    <div class="row mb-4">
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-primary shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                                Performance Score
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800" id="performance-score">
+                                <span class="text-muted">No data</span>
+                            </div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-chart-line fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-success shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                                Active Alerts
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800" id="active-alerts">
+                                <span class="text-muted">No data</span>
+                            </div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-exclamation-triangle fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-info shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-info text-uppercase mb-1">
+                                Recommendations
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800" id="recommendations-count">
+                                <span class="text-muted">No data</span>
+                            </div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-lightbulb fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-warning shadow h-100 py-2">
+                <div class="div-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
+                                Last Analysis
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800" id="last-analysis">
+                                <span class="text-muted">No data</span>
+                            </div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-calendar fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content Row -->
+    <div class="row">
+        <!-- Performance Overview Chart -->
+        <div class="col-xl-8 col-lg-7">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                    <h6 class="m-0 font-weight-bold text-primary">Performance Overview</h6>
+                    <div class="dropdown no-arrow">
+                        <a class="dropdown-toggle" href="#" role="button" id="dropdownMenuLink"
+                           data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                            <i class="fas fa-ellipsis-v fa-sm fa-fw text-gray-400"></i>
+                        </a>
+                        <div class="dropdown-menu dropdown-menu-right shadow animated--fade-in"
+                             aria-labelledby="dropdownMenuLink">
+                            <div class="dropdown-header">Chart Options:</div>
+                            <a class="dropdown-item" href="#" onclick="updateChart('revenue')">Revenue</a>
+                            <a class="dropdown-item" href="#" onclick="updateChart('impressions')">Impressions</a>
+                            <a class="dropdown-item" href="#" onclick="updateChart('ctr')">CTR</a>
+                            <a class="dropdown-item" href="#" onclick="updateChart('fill_rate')">Fill Rate</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="chart-area">
+                        <canvas id="performanceChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Alerts and Notifications -->
+        <div class="col-xl-4 col-lg-5">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">Recent Alerts</h6>
+                </div>
+                <div class="card-body">
+                    <div id="alerts-container">
+                        <div class="text-center text-muted py-4">
+                            <i class="fas fa-bell fa-3x mb-3"></i>
+                            <p>No alerts to display</p>
+                            <p class="small">Upload a CSV file to see performance alerts</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bottom Row -->
+    <div class="row">
+        <!-- Top Performers -->
+        <div class="col-lg-6">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">Top Performers</h6>
+                </div>
+                <div class="card-body">
+                    <div id="top-performers-container">
+                        <div class="text-center text-muted py-4">
+                            <i class="fas fa-trophy fa-3x mb-3"></i>
+                            <p>No performance data available</p>
+                            <p class="small">Upload a CSV file to see top performing ad units</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Recommendations -->
+        <div class="col-lg-6">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">Recent Recommendations</h6>
+                </div>
+                <div class="card-body">
+                    <div id="recommendations-container">
+                        <div class="text-center text-muted py-4">
+                            <i class="fas fa-lightbulb fa-3x mb-3"></i>
+                            <p>No recommendations available</p>
+                            <p class="small">Upload a CSV file to get optimization suggestions</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Welcome Message for New Users -->
+    <div class="row" id="welcome-section">
+        <div class="col-12">
+            <div class="card border-primary">
+                <div class="card-body text-center">
+                    <i class="fas fa-rocket fa-3x text-primary mb-3"></i>
+                    <h4 class="card-title">Welcome to Ad Performance Analysis System</h4>
+                    <p class="card-text">
+                        Get started by uploading your Google Ad Manager CSV report to receive instant insights, 
+                        performance alerts, and actionable recommendations for optimization.
+                    </p>
+                    <a href="{{ url_for('main.upload') }}" class="btn btn-primary btn-lg">
+                        <i class="fas fa-upload me-2"></i>
+                        Upload Your First Report
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Initialize dashboard
+document.addEventListener('DOMContentLoaded', function() {
+    initializeDashboard();
+});
+
+function initializeDashboard() {
+    // Check if we have any analysis data
+    checkForExistingData();
+    
+    // Initialize performance chart
+    initializePerformanceChart();
+}
+
+function checkForExistingData() {
+    // This would typically check localStorage or make an API call
+    // For now, we'll show the welcome message
+    showWelcomeMessage();
+}
+
+function showWelcomeMessage() {
+    document.getElementById('welcome-section').style.display = 'block';
+}
+
+function initializePerformanceChart() {
+    const ctx = document.getElementById('performanceChart').getContext('2d');
+    
+    // Create a placeholder chart
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: ['No data available'],
+            datasets: [{
+                label: 'Performance Metrics',
+                data: [0],
+                borderColor: 'rgb(75, 192, 192)',
+                backgroundColor: 'rgba(75, 192, 192, 0.2)',
+                tension: 0.1
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            },
+            plugins: {
+                legend: {
+                    display: false
+                }
+            }
+        }
+    });
+}
+
+function updateChart(metric) {
+    // This would update the chart based on the selected metric
+    console.log('Updating chart for metric:', metric);
+}
+</script>
+{% endblock %}
